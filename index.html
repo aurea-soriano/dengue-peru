@@ -1,0 +1,100 @@
+<!doctype html><html lang="es-PE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dengue en el Perú · Vigilancia epidemiológica</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f7;font:15px/1.45 "Segoe UI",system-ui,sans-serif;color:#102d43;font-variant-numeric:tabular-nums}
+header{background:#102d43;color:white}main,.mast{width:min(1200px,93%);margin:auto}
+.mast,.flex,nav,.annual,.key,footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.mast{padding:16px 0}.key{font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;justify-content:start}
+.key svg{width:34px}.stamp{color:#a5efe1;font-size:14px;font-weight:600}
+.flex,nav,footer{flex-wrap:wrap}.intro{margin:30px 0 22px}
+h1,h2,p{margin:0}h1{font-size:clamp(32px,4vw,48px);letter-spacing:-.05em;line-height:1.1}
+h2{font-size:20px;letter-spacing:-.035em}p,footer,small,label{font-size:13px;color:#53697b}p{margin-top:5px}
+button,select{cursor:pointer;border:1px solid #cfdae2;border-radius:8px;background:white;padding:11px 15px;color:#17354b;font:600 14px system-ui}
+button{background:#086e68;color:white;border-color:transparent;display:flex;gap:10px;align-items:center}
+button:hover{background:#095953}select:hover{border-color:#08766f}button svg{width:17px}
+nav{align-items:end;gap:10px}label{font-weight:600}label select{display:block;margin-top:4px}
+article,.stats{background:white;border:1px solid #dce5ea;border-radius:14px;box-shadow:0 3px 6px #142f4304;min-width:0}
+.stats,.charts{display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden}
+.stats>div{padding:22px 24px;border-left:1px solid #e0e7ec;min-width:0}
+.stats>div:first-child{background:#10364c;color:white;border:0}.stats>div:first-child small{color:#bce4e6}
+.stats span{font-size:14px;font-weight:600}.stats strong{display:block;font-size:clamp(26px,2.7vw,38px);letter-spacing:-.045em;margin:6px 0;line-height:1.25}
+.stats>div:nth-child(2) strong{color:#b74629}
+.charts{grid-template-columns:1.6fr 1fr;gap:18px;margin:18px 0}article{padding:24px}
+#curve{position:relative;margin-top:14px}#curve svg{width:100%;display:block;overflow:visible}
+#tip{position:absolute;background:#102d43;color:#fff;font-size:13px;padding:7px 10px;border-radius:6px;pointer-events:none;white-space:nowrap;transform:translate(-50%,-100%)}
+#years{display:grid;gap:19px;margin:29px 0 12px}
+.annual{font-size:14px}.annual b{width:70px;text-align:right}.track{height:12px;background:#eef3f6;flex:1;border-radius:3px}
+.fill{height:100%;border-radius:3px;background:#7694a9}.current{font-weight:750;color:#00746c}.current .fill{background:#008479}
+#note{display:block;margin-top:9px}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right;white-space:nowrap}
+th,td{padding:12px 14px;border-bottom:1px solid #e6edf0}
+th{position:sticky;top:0;background:#edf3f6;font-size:12px;color:#425d70;font-weight:650}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}td:first-child{width:40px;color:#627889}
+td:nth-child(2){font-weight:600;width:25%}td:nth-child(3){font-weight:700}
+td:last-child{width:35%}td .track{height:8px}td .fill{background:#14877d}
+.scroll{max-height:490px;overflow:auto;margin-top:20px;border-radius:8px}
+tr.active,tbody tr:hover{background:#ecf8f6}
+footer{padding:20px 0 28px}a{color:#086961;font-weight:650}
+@media(max-width:920px){.charts{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.stats>div{border-bottom:1px solid #e0e7ec}.stats strong{font-size:30px}}
+@media(max-width:560px){.mast{align-items:start;flex-direction:column;gap:6px}.key{font-size:10px}.stamp{font-size:13px}.intro{margin:22px 0 15px}nav{width:100%}nav label{flex:1;min-width:0}select{max-width:100%}nav select{width:100%}article{padding:16px}.stats>div{padding:15px 10px}.stats strong{font-size:clamp(18px,5.7vw,26px)}.stats span,small{font-size:12px}h2{font-size:18px}th,td{padding:11px 6px;font-size:12px}th:first-child,td:first-child,td:last-child,th:last-child{display:none}.charts{margin:12px 0;gap:12px}button{font-size:13px;padding:12px}}
+@media print{.scroll{max-height:none}button{display:none}.stats,.charts,article{break-inside:avoid}*{print-color-adjust:exact}}
+</style></head><body>
+<header><div class="mast"><div class="key"><svg viewBox="0 0 36 28" fill="none" stroke="#63dfcb" stroke-width="3" stroke-linejoin="round"><path d="M0 16H9L14 3L21 25L26 12H36"/></svg>Vigilancia epidemiológica</div><div class="stamp" id="stamp"></div></div></header>
+<main><div class="flex intro"><div><h1>Dengue en el Perú</h1><p id="summary"></p></div><nav><label>Ámbito geográfico<select id="area"></select></label><button id="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6"/></svg>Exportar CSV</button></nav></div>
+<section class="stats" id="metrics" aria-live="polite"></section>
+<section class="charts"><article><h2>Evolución semanal</h2><p id="period"></p><div id="curve"></div><small id="note"></small></article>
+<article><h2>Comparación anual</h2><p id="cut"></p><div id="years"></div></article></section>
+<article><div class="flex"><div><h2>Distribución por departamento</h2><p id="scope"></p></div><select aria-label="Periodo de la tabla" id="mode"></select></div>
+<div class="scroll"><table><thead><tr><th>Pos.</th><th>Departamento</th><th>Casos</th><th>% nacional</th><th>Casos respecto al máximo</th></tr></thead><tbody id="rank"></tbody></table></div></article>
+<footer><span>Fuente · <a id="source" target="_blank" rel="noopener">CDC Perú – MINSA ↗</a></span><span id="foot"></span></footer></main>
+<script>
+const {rows,head,se,y,url}={"rows": [["LA LIBERTAD", 262, 159, 25852, 49889, 207, 31662, 6167, 552, 620, 718, 840, 927, 1188, 1361, 1629, 2082, 2386, 2658, 2892, 3137, 2932, 1573], ["LAMBAYEQUE", 828, 2376, 31185, 9249, 668, 27139, 4140, 512, 487, 641, 688, 804, 1009, 1095, 1499, 1827, 1936, 2479, 2854, 2853, 2536, 1779], ["PIURA", 3857, 12014, 78551, 31974, 1102, 24785, 6964, 439, 479, 475, 525, 514, 607, 699, 814, 931, 1113, 1596, 2444, 2692, 2417, 2076], ["LIMA", 1188, 937, 30632, 87836, 1655, 18386, 4688, 141, 168, 170, 183, 166, 234, 227, 337, 433, 590, 1026, 1483, 2094, 2884, 3562], ["SAN MARTIN", 4050, 3992, 6141, 9115, 11178, 12009, 6758, 199, 220, 267, 254, 248, 246, 264, 294, 303, 326, 397, 418, 577, 615, 623], ["ANCASH", 9, 2145, 11292, 18767, 19, 6303, 227, 51, 64, 82, 81, 99, 161, 166, 199, 291, 430, 662, 672, 864, 1157, 1097], ["LORETO", 4815, 8259, 6300, 6622, 5942, 6116, 2381, 73, 89, 79, 73, 95, 109, 134, 149, 195, 208, 302, 406, 557, 684, 582], ["UCAYALI", 2434, 4119, 7837, 706, 699, 5507, 2612, 67, 73, 94, 70, 86, 101, 118, 134, 140, 188, 254, 356, 414, 447, 353], ["MADRE DE DIOS", 1140, 3035, 1828, 482, 280, 3975, 1667, 52, 73, 95, 99, 87, 129, 113, 124, 142, 166, 282, 381, 242, 268, 55], ["TUMBES", 1412, 720, 12741, 5240, 1044, 3774, 1032, 70, 95, 96, 110, 103, 145, 112, 140, 133, 133, 175, 250, 450, 388, 342], ["AMAZONAS", 2160, 3213, 3156, 1436, 1871, 3726, 2406, 96, 76, 79, 78, 85, 82, 78, 72, 68, 66, 71, 90, 106, 122, 151], ["JUNIN", 4477, 3755, 3376, 3158, 1574, 2951, 1503, 34, 32, 30, 33, 32, 55, 53, 65, 97, 95, 133, 127, 148, 216, 298], ["HUANUCO", 2366, 1313, 2270, 717, 478, 2227, 436, 29, 47, 49, 66, 68, 69, 77, 74, 110, 108, 146, 192, 217, 272, 267], ["PASCO", 567, 495, 1037, 666, 80, 1538, 252, 42, 60, 80, 93, 134, 95, 110, 104, 100, 93, 98, 61, 88, 67, 61], ["ICA", 4168, 5034, 16490, 30400, 512, 1370, 506, 8, 8, 9, 10, 2, 7, 6, 14, 15, 29, 46, 66, 113, 230, 301], ["CAJAMARCA", 3492, 3546, 7387, 2799, 6273, 1335, 396, 11, 20, 19, 18, 27, 20, 23, 34, 24, 35, 61, 59, 82, 221, 285], ["CUSCO", 1696, 3532, 2546, 2073, 521, 951, 375, 18, 6, 5, 5, 7, 5, 18, 39, 32, 46, 56, 50, 58, 96, 135], ["CALLAO", 9, 7, 2348, 5755, 86, 938, 297, 3, 5, 6, 6, 6, 2, 4, 13, 18, 15, 29, 57, 64, 170, 243], ["AYACUCHO", 1541, 689, 679, 356, 32, 93, 67, 0, 0, 0, 0, 0, 1, 1, 3, 3, 2, 1, 1, 1, 4, 9], ["PUNO", 43, 24, 190, 201, 0, 66, 19, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 5, 40], ["APURIMAC", 0, 0, 0, 11, 2, 13, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3], ["AREQUIPA", 7, 0, 0, 21, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 5, 2], ["MOQUEGUA", 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0], ["TOTAL PER\u00da", 40521, 59364, 251838, 267473, 34223, 154875, 42902, 2397, 2622, 2994, 3232, 3490, 4265, 4659, 5737, 6944, 7965, 10473, 12860, 14760, 15738, 13837]], "head": ["Departamento", 2021, 2022, 2023, 2024, 2025, 2026, "SE1-33", "SE34", "SE35", "SE36", "SE37", "SE38", "SE39", "SE40", "SE41", "SE42", "SE43", "SE44", "SE45", "SE46", "SE47", "SE48"], "se": 48, "y": 2026, "url": "https://www.dge.gob.pe/portal/docs/vigilancia/sala/2026/SE48/dengue.pdf"}, $=id=>document.getElementById(id), total=rows.at(-1), regions=rows.slice(0,-1);
+const fmt=n=>n.toLocaleString('fr-FR'), pct=n=>n.toFixed(1).replace('.',',')+' %';
+const title=s=>s.toLowerCase().replace(/(^| )\S/g,c=>c.toUpperCase()).replace(' De ',' de ');
+$('source').href=url;$('cut').textContent='Casos acumulados hasta la SE '+se+' de cada año';
+$('area').add(new Option('Perú · Nacional',rows.length-1));
+regions.map((r,i)=>[r[0],i]).sort().forEach(([s,i])=>$('area').add(new Option(title(s.replace(' **','')),i)));
+$('mode').add(new Option('Acumulado',6));
+for(let i=total.length-1;i>=8;i--)$('mode').add(new Option('Semana '+(se+i-total.length+1),i));
+const first=se-total.length+9;
+$('stamp').textContent='Semana epidemiológica '+se+'  ·  '+y;
+$('summary').textContent='Casos notificados del inicio de '+y+' a la SE '+se;
+$('foot').textContent='Perú · '+y+' · SE 1–'+se;
+function bar(v,m){return '<div class="track"><div class="fill" style="width:'+100*v/Math.max(1,m)+'%"></div></div>'}
+function draw(){
+ const el=$('curve'), w=rows[+$('area').value].slice(8),max=Math.max(...w),W=Math.max(245,el.clientWidth),H=230;
+ const unit=10**Math.floor(Math.log10(Math.max(1,max/4))),step=Math.max(1,Math.ceil(max/4/unit)*unit),top=4*step;
+ const x=j=>52+(W-72)*(w.length===1?.5:j/(w.length-1)),Y=v=>196-v/top*166;
+ let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Casos por semana epidemiológica"><defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#10a392" stop-opacity=".24"/><stop offset="1" stop-color="#10a392" stop-opacity=".02"/></linearGradient></defs><g fill="#526c7e" font-size="11">';
+ for(let k=0;k<=4;k++){let h=Y(step*k);s+='<path stroke="#dee7ec" d="M52 '+h+'H'+(W-16)+'"/><text x="45" y="'+(h+4)+'" text-anchor="end">'+fmt(step*k)+'</text>'}
+ let path=w.map((v,j)=>(j?'L':'M')+x(j)+' '+Y(v)).join(' ');
+ s+='<path fill="url(#shade)" d="'+path+' L'+x(w.length-1)+' 196 L'+x(0)+' 196 Z"/><path fill="none" stroke="#007d73" stroke-width="3" stroke-linejoin="round" d="'+path+'"/>';
+ let every=Math.ceil(w.length*26/(W-72));
+ w.forEach((v,j)=>{
+ let cx=x(j),cy=Y(v),peak=j===w.indexOf(max)&&max>0;
+ if((w.length-1-j)%every===0)s+='<text text-anchor="middle" x="'+cx+'" y="218">'+(first+j)+'</text>';
+ if(peak)s+='<text text-anchor="middle" font-size="13" font-weight="700" fill="#a64120" x="'+Math.min(cx,W-28)+'" y="'+(cy-12)+'">'+fmt(v)+'</text>';
+ s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(peak?5:3.6)+'" fill="'+(peak?'#cf5230':'#007d73')+'" stroke="white" stroke-width="1.5"/>';
+ });
+ el.innerHTML=s+'</g></svg><div hidden id="tip"></div>';
+ el.onpointermove=e=>{let j=Math.max(0,Math.min(w.length-1,Math.round((e.clientX-el.getBoundingClientRect().left-52)/(W-72)*(w.length-1))));
+ const t=$('tip'); t.hidden=false;t.textContent='SE '+(first+j)+' · '+fmt(w[j])+' casos'; t.style.left=Math.min(W-76,Math.max(76,x(j)))+'px';t.style.top=(Y(w[j])-8)+'px'};
+ el.onpointerleave=()=>$('tip').hidden=true;
+}
+function render(){
+ const r=rows[+$('area').value],w=r.slice(8),peak=Math.max(...w),i=+$('mode').value,years=r.slice(1,7);
+ const change=r[5]?((r[6]-r[5])/r[5])*100:null;
+ const region=$('area').selectedOptions[0].text;
+ $('metrics').innerHTML=[['Casos acumulados',fmt(r[6]),'SE 1–'+se+' de '+y],['Variación interanual',change===null?'—':(change>0?'+':'')+pct(change),fmt(r[5])+' casos en '+(y-1)],['Casos en la SE '+se,fmt(r.at(-1)),'Semana más reciente'],['Máximo semanal',fmt(peak),(peak?'SE '+(first+w.indexOf(peak))+' · ':'')+'Periodo '+first+'–'+se]].map(([l,v,t])=>'<div><span>'+l+'</span><strong>'+v+'</strong><small>'+t+'</small></div>').join('');
+ $('years').innerHTML=years.map((v,j)=>'<div class="annual '+(j===5?'current':'')+'"><span>'+(y-5+j)+'</span>'+bar(v,Math.max(...years))+'<b>'+fmt(v)+'</b></div>').join('');
+ $('period').textContent=region+' · SE '+first+'–'+se+' de '+y;
+ $('note').textContent=first>1?'Acumulado de las SE 1–'+(first-1)+' · '+fmt(r[7])+' casos':'';
+ draw();
+ const list=[...regions].sort((a,b)=>b[i]-a[i]);
+ $('scope').textContent='Perú · '+(i===6?'SE 1–'+se:'SE '+(first+i-8))+' de '+y+' · '+fmt(total[i])+' casos';
+ $('rank').innerHTML=list.map((a,j)=>'<tr class="'+(a===r?'active':'')+'"><td>'+(j+1)+'</td><td>'+title(a[0].replace(' **',''))+'</td><td>'+fmt(a[i])+'</td><td>'+(total[i]?(100*a[i]/total[i]).toFixed(2).replace('.',',')+' %':'—')+'</td><td>'+bar(a[i],list[0][i])+'</td></tr>').join('');
+}
+window.addEventListener('resize',draw);
+$('area').onchange=$('mode').onchange=render;render();
+$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[head,...rows].map(r=>r.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='dengue_'+y+'_SE'+se+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+</script></html>
