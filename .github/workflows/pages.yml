@@ -1,41 +1,76 @@
-  contents: read
+name: Dengue Peru Dashboard
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+  schedule:
+    - cron: '23 */6 * * *'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: dengue-pages
+  cancel-in-progress: false
+
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    permissions:
-      contents: write
+
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: python -m pip install -r requirements.txt
-      - name: Consultar el CDC y generar el HTML
-        run: python generar.py
-      - name: Conservar cambios en el corte validado
+
+      - name: Install dependencies
         run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Update dengue dashboard
+        run: python generar.py
+
+      - name: Save updated dashboard
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html
+
           if ! git diff --cached --quiet; then
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m 'Actualizar corte de dengue del CDC Perú'
+            git commit -m "Update dengue dashboard"
             git push
           fi
-      - run: mkdir sitio && cp index.html sitio/
-      - uses: actions/upload-pages-artifact@v4
+
+      - name: Prepare website
+        run: |
+          mkdir -p sitio
+          cp index.html sitio/
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v4
         with:
           path: sitio
+
   deploy:
-    runs-on: ubuntu-latest
     needs: build
-    permissions:
-      pages: write
-      id-token: write
+    runs-on: ubuntu-latest
+
     environment:
       name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
-      - id: publish
+      - name: Deploy GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4
