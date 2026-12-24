@@ -209,15 +209,55 @@ footer{padding:20px 0 28px}a{color:#086961;font-weight:650}
 @media(max-width:920px){.charts{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.stats>div{border-bottom:1px solid #e0e7ec}.stats strong{font-size:30px}}
 @media(max-width:560px){.mast{align-items:start;flex-direction:column;gap:6px}.key{font-size:10px}.stamp{font-size:13px}.intro{margin:22px 0 15px}nav{width:100%}nav label{flex:1;min-width:0}select{max-width:100%}nav select{width:100%}article{padding:16px}.stats>div{padding:15px 10px}.stats strong{font-size:clamp(18px,5.7vw,26px)}.stats span,small{font-size:12px}h2{font-size:18px}th,td{padding:11px 6px;font-size:12px}th:first-child,td:first-child,td:last-child,th:last-child{display:none}.charts{margin:12px 0;gap:12px}button{font-size:13px;padding:12px}}
 @media print{.scroll{max-height:none}button{display:none}.stats,.charts,article{break-inside:avoid}*{print-color-adjust:exact}}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:22px;border-bottom:1px solid #cddae1}
+.tabs button{background:none;border:0;border-radius:0;color:#53697b;padding:17px 0 13px;display:block}
+.tabs button[aria-pressed=true]{color:#006b62;border-bottom:3px solid #007d73}
+#dmetrics>div:nth-child(2) strong{color:#086e68}
+#dmetrics small{display:block}
+#dcurve{margin:15px 0;position:relative}#dcurve svg{display:block;width:100%;overflow:visible}
+#dtip{position:absolute;background:#102d43;color:white;pointer-events:none;transform:translate(-50%,-100%);font-size:12px;padding:6px 9px;white-space:nowrap;border-radius:6px}
+#map svg{display:block;height:312px;width:100%;margin:8px auto}
+#map path[data-name]{cursor:pointer}
+#map path[data-name]:hover,#map path[data-name]:focus,#map path.selected{stroke:#dd6133;stroke-width:2.2;outline:0}
+#legend{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;font-size:11px;color:#4a6675}
+#legend i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:middle;margin-right:6px}
+#severity{border-top:1px solid #dbe5eb;margin-top:19px;padding-top:12px}
+#severity .mix{display:flex;overflow:hidden;height:10px;border-radius:4px;margin:10px 0}
+#severity .flex{font-size:12px;color:#53697b;gap:6px}
+#severity b{color:#17354b}
+input{padding:11px 12px;border:1px solid #cfdae2;border-radius:8px;font:14px system-ui;max-width:100%}
+#district :is(th,td){display:table-cell;width:auto;color:#15364b;font-weight:400}
+#district th,#district td:nth-child(4){font-weight:650}
+#district :is(th,td):nth-child(-n+3){text-align:left}
+#district td:first-child{color:#53697b}
+#demo{margin-top:16px}.demogrid{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;margin-top:12px}
+.demogrid .annual{margin:10px 0;font-size:13px}.demogrid span{width:41%}.demogrid .fill{background:#128579}
+@media(max-width:750px){.demogrid{grid-template-columns:1fr;gap:0}.tabs{gap:14px}#legend{grid-template-columns:1fr 1fr}#dmetrics small{font-size:11px}#map svg{height:270px}#search{min-width:0;width:100%}.tabs button{font-size:13px}#dmetrics>div{padding:14px 9px}}
 </style></head><body>
 <header><div class="mast"><div class="key"><svg viewBox="0 0 36 28" fill="none" stroke="#63dfcb" stroke-width="3" stroke-linejoin="round"><path d="M0 16H9L14 3L21 25L26 12H36"/></svg>Vigilancia epidemiológica</div><div class="stamp" id="stamp"></div></div></header>
-<main><div class="flex intro"><div><h1>Dengue en el Perú</h1><p id="summary"></p></div><nav><label>Ámbito geográfico<select id="area"></select></label><button id="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6"/></svg>Exportar CSV</button></nav></div>
+<main><div class="tabs"><button id="dtab" aria-pressed="true">Sala diaria</button><button id="wtab" aria-pressed="false">Informe semanal · SE <span id="ws"></span></button></div>
+<section id="daily">
+<div class="flex intro"><div><h1>Dengue en el Perú</h1><p id="dc"></p></div><nav><label>Ámbito geográfico<select id="region"></select></label><button id="dsave">Exportar series ↓</button></nav></div>
+<section class="stats" id="dmetrics" aria-live="polite"></section>
+<section class="charts">
+<article><div class="flex"><h2>Evolución por semana</h2><select id="series" aria-label="Indicador semanal"><option value="cases">Casos</option><option value="hospital">Hospitalizaciones</option><option value="deaths">Defunciones*</option></select></div>
+<p id="dperiod"></p><div id="dcurve"></div><small id="dnote"></small>
+<div id="severity"></div></article>
+<article class="carto"><h2>Casos acumulados</h2><p id="mapinfo" aria-live="polite"></p><div id="map"></div><div id="legend"></div></article></section>
+<article><div class="flex"><div><h2>Detalle distrital</h2><p id="result"></p></div><nav><input type="search" id="search" placeholder="Distrito o provincia" aria-label="Buscar distrito o provincia"><button id="exportd">Exportar distritos ↓</button></nav></div>
+<div class="scroll"><table id="district"><thead><tr><th>Departamento</th><th>Provincia</th><th>Distrito</th><th>Casos</th><th>Incidencia¹</th><th>Graves</th><th>Defunciones*</th><th>Letalidad*</th></tr></thead><tbody id="drows"></tbody></table></div>
+<p>¹ Casos por 100 000 habitantes. * Incluye defunciones en investigación. Los distritos marcados con † tienen casos en investigación.</p></article>
+<article id="demo"><h2>Perfil demográfico nacional</h2><p>Perú · Casos acumulados por grupo de edad y sexo</p><div class="demogrid"><div id="age"></div><div id="sex"></div></div></article>
+<footer><span>Fuente · <a id="dsource" target="_blank" rel="noopener">Sala diaria del CDC Perú – MINSA ↗</a></span><a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">Mapa simplificado · geoBoundaries</a></footer>
+</section>
+<section id="week" hidden><div class="flex intro"><div><h1>Dengue en el Perú</h1><p id="summary"></p></div><nav><label>Ámbito geográfico<select id="area"></select></label><button id="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6"/></svg>Exportar CSV</button></nav></div>
 <section class="stats" id="metrics" aria-live="polite"></section>
 <section class="charts"><article><h2>Evolución semanal</h2><p id="period"></p><div id="curve"></div><small id="note"></small></article>
 <article><h2>Comparación anual</h2><p id="cut"></p><div id="years"></div></article></section>
 <article><div class="flex"><div><h2>Distribución por departamento</h2><p id="scope"></p></div><select aria-label="Periodo de la tabla" id="mode"></select></div>
 <div class="scroll"><table><thead><tr><th>Pos.</th><th>Departamento</th><th>Casos</th><th>% nacional</th><th>Casos respecto al máximo</th></tr></thead><tbody id="rank"></tbody></table></div></article>
-<footer><span>Fuente · <a id="source" target="_blank" rel="noopener">CDC Perú – MINSA ↗</a></span><span id="foot"></span></footer></main>
+<footer><span>Fuente · <a id="source" target="_blank" rel="noopener">CDC Perú – MINSA ↗</a></span><span id="foot"></span></footer></section></main>
 <script>
 const {rows,head,se,y,url}=__DATA__, $=id=>document.getElementById(id), total=rows.at(-1), regions=rows.slice(0,-1);
 const fmt=n=>n.toLocaleString('fr-FR'), pct=n=>n.toFixed(1).replace('.',',')+' %';
@@ -265,11 +305,218 @@ function render(){
  $('scope').textContent='Perú · '+(i===6?'SE 1–'+se:'SE '+(first+i-8))+' de '+y+' · '+fmt(total[i])+' casos';
  $('rank').innerHTML=list.map((a,j)=>'<tr class="'+(a===r?'active':'')+'"><td>'+(j+1)+'</td><td>'+title(a[0].replace(' **',''))+'</td><td>'+fmt(a[i])+'</td><td>'+(total[i]?(100*a[i]/total[i]).toFixed(2).replace('.',',')+' %':'—')+'</td><td>'+bar(a[i],list[0][i])+'</td></tr>').join('');
 }
-window.addEventListener('resize',draw);
+window.addEventListener('resize',()=>{if($('daily').hidden)draw();else drawDaily()});
 $('area').onchange=$('mode').onchange=render;render();
 $('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[head,...rows].map(r=>r.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='dengue_'+y+'_SE'+se+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+const dailyData=__DAILY__, geo={"PUNO": "M204,299 202,299 201,299 199,298 197,297 195,293 197,290 197,288 196,288 191,284 192,282 190,278 188,277 185,278 184,277 182,274 182,272 181,271 180,269 180,268 180,268 181,266 181,264 181,259 181,256 179,256 179,255 181,253 181,250 182,248 183,246 184,245 183,244 183,242 183,240 185,240 185,238 188,236 190,233 191,231 190,231 190,229 192,229 204,232 217,226 217,229 217,230 217,232 216,232 216,235 213,238 214,238 216,240 215,242 216,244 217,246 215,248 215,250 213,251 212,253 211,253 210,255 210,256 209,257 208,260 210,262 212,264 212,265 210,267 210,268 210,268 209,269 207,268 204,266 203,265 201,266 200,266 199,267 199,268 200,269 201,272 200,272 199,270 199,272 197,273 198,275 199,275 201,273 202,275 203,276 204,277 206,277 207,279 206,281 207,281 209,282 210,282 212,281 215,280 215,282 213,282 214,284 213,286 214,286 214,289 212,290 211,291 208,295 208,296 205,297 204,299 204,299Z", "TUMBES": "M19,74 17,77 15,76 11,76 9,74 10,72 13,71 13,69 14,68 16,67 18,66 19,64 21,64 22,63 23,63 23,65 24,67 24,68 24,71 22,73 20,72 19,73 19,74Z", "PIURA": "M9,74 11,76 15,76 17,77 19,74 20,76 21,77 19,79 20,81 22,81 24,78 25,78 28,80 28,80 30,81 31,81 33,80 36,82 36,85 38,88 40,89 40,90 38,93 38,95 39,98 37,100 37,103 38,105 37,106 36,106 34,106 33,104 32,104 31,101 30,100 29,98 28,99 27,102 25,105 22,106 19,109 18,111 16,113 13,111 9,109 8,108 7,106 8,105 9,104 11,104 12,104 12,102 11,98 10,96 7,94 7,92 9,91 8,89 5,85 5,83 5,81 6,79 6,78 9,74Z", "LAMBAYEQUE": "M16,113 18,111 19,109 22,106 25,105 27,102 28,99 29,98 30,100 31,101 32,104 33,104 34,106 36,106 37,106 41,108 39,110 39,111 37,112 36,113 37,116 38,116 39,118 41,119 42,120 39,122 38,124 36,123 33,126 32,126 28,121 27,119 23,117 16,113Z", "CAJAMARCA": "M37,106 38,105 37,103 37,100 39,98 38,95 38,93 40,90 40,89 44,90 46,88 47,84 49,83 50,84 50,86 50,89 50,90 49,93 50,95 51,95 52,97 52,97 49,102 49,105 51,108 53,109 56,114 58,116 59,117 60,119 61,124 64,128 64,129 65,132 63,133 62,135 60,136 59,136 58,136 57,136 55,136 55,134 55,133 54,133 53,133 50,133 50,132 47,131 45,135 44,134 43,132 41,131 39,130 39,127 38,124 39,122 42,120 41,119 39,118 38,116 37,116 36,113 37,112 39,111 39,110 41,108 37,106Z", "AMAZONAS": "M61,124 60,119 59,117 58,116 56,114 53,109 51,108 49,105 49,102 52,97 52,97 51,95 50,95 49,93 50,90 50,89 50,86 50,84 49,83 50,83 51,80 50,79 52,75 51,73 54,69 55,63 56,63 57,65 58,64 58,63 59,61 60,59 62,57 64,56 65,59 65,63 65,64 67,66 67,70 68,71 69,73 68,77 68,80 67,83 65,85 64,87 65,89 66,91 67,95 66,97 65,98 65,101 65,103 65,104 67,104 67,107 72,108 73,109 74,110 76,112 75,114 73,113 72,116 71,118 72,119 69,119 68,118 66,118 65,121 66,123 65,123 61,124Z", "LA LIBERTAD": "M32,126 33,126 36,123 38,124 39,127 39,130 41,131 43,132 44,134 45,135 47,131 50,132 50,133 53,133 54,133 55,133 55,134 55,136 57,136 58,136 59,136 60,136 62,135 63,133 65,132 64,129 64,128 61,124 65,123 66,126 67,127 67,131 69,133 69,135 70,136 69,137 70,138 71,140 71,141 73,142 75,141 78,142 80,144 80,146 79,147 77,148 76,149 74,149 73,150 71,148 70,146 68,144 67,142 63,142 62,144 60,146 58,151 57,152 55,153 52,155 51,157 50,157 48,155 48,151 46,149 46,147 44,144 39,140 38,138 36,136 36,135 34,132 34,130 32,126Z", "ANCASH": "M50,157 51,157 52,155 55,153 57,152 58,151 60,146 62,144 63,142 67,142 68,144 70,146 71,148 73,150 74,153 76,156 78,159 82,161 83,163 82,164 81,163 79,165 79,167 78,169 78,170 80,171 81,174 81,176 79,178 80,180 78,180 76,182 75,184 73,185 71,188 68,188 68,186 67,184 66,184 68,181 65,181 65,185 63,185 60,181 59,179 59,178 57,174 57,172 55,168 54,165 53,163 53,161 51,161 52,160 50,159 50,157Z", "SAN MARTIN": "M65,123 66,123 65,121 66,118 68,118 69,119 72,119 71,118 72,116 73,113 75,114 76,112 74,110 73,109 72,108 67,107 67,104 65,104 65,103 65,101 65,98 66,97 68,98 69,97 70,99 72,100 74,100 76,101 81,103 82,107 83,107 86,107 89,106 90,109 92,109 94,109 96,109 97,109 100,109 102,108 104,112 103,113 103,115 103,117 103,120 102,121 100,122 98,121 95,121 94,121 95,122 94,123 95,125 94,126 93,128 92,129 92,131 92,132 94,134 94,136 94,137 96,140 97,140 98,142 96,143 97,145 95,146 94,147 93,148 93,151 93,152 93,153 91,154 91,154 90,149 88,148 87,151 86,150 84,150 82,150 79,151 77,150 76,149 77,148 79,147 80,146 80,144 78,142 75,141 73,142 71,141 71,140 70,138 69,137 70,136 69,135 69,133 67,131 67,127 66,126 65,123Z", "HUANUCO": "M73,150 74,149 76,149 77,150 79,151 82,150 84,150 86,150 87,151 88,148 90,149 91,154 91,154 93,153 93,152 93,151 93,148 94,147 95,146 96,148 96,152 96,153 96,154 97,159 101,164 101,165 103,165 104,164 107,163 108,163 109,160 110,158 112,156 113,157 114,155 115,154 116,152 119,152 121,153 120,154 119,155 118,158 118,159 119,161 119,164 118,165 117,166 117,168 115,170 114,171 112,172 110,172 108,171 107,173 106,173 104,175 102,175 101,176 100,179 98,180 97,181 96,183 94,183 92,182 90,182 89,180 87,181 86,182 85,182 83,183 81,182 80,180 79,178 81,176 81,174 80,171 78,170 78,169 79,167 79,165 81,163 82,164 83,163 82,161 78,159 76,156 74,153 73,150Z", "PASCO": "M83,183 85,182 86,182 87,181 89,180 90,182 92,182 94,183 96,183 97,181 98,180 100,179 101,176 102,175 104,175 106,173 107,173 108,171 110,172 112,172 114,171 115,170 117,168 117,166 118,165 119,166 119,167 121,169 122,174 123,177 125,179 125,180 124,182 126,183 127,185 127,186 125,186 120,191 117,190 115,188 112,187 111,186 110,187 109,188 107,190 104,190 104,188 103,188 101,189 100,189 98,190 96,190 95,189 93,191 91,191 90,191 91,194 90,195 89,194 87,194 85,192 86,191 84,188 84,186 83,183Z", "LIMA": "M76,210 77,210 76,208 77,207 76,206 75,206 75,205 73,201 71,199 67,197 67,197 68,195 67,192 65,188 63,185 65,185 65,181 68,181 66,184 67,184 68,186 68,188 71,188 73,185 75,184 76,182 78,180 80,180 81,182 83,183 84,186 84,188 86,191 85,192 87,194 87,195 87,197 88,199 89,201 90,202 92,203 92,204 95,209 97,209 100,210 101,211 101,213 103,215 103,217 102,220 103,223 101,225 102,226 101,227 100,227 99,227 96,226 95,228 93,230 91,232 87,227 87,226 86,224 85,222 84,220 82,218 82,217 81,215 77,212 78,211 76,210Z", "CALLAO": "M76,210 77,210 76,208 77,207 76,206 75,206 76,209 75,210 76,210Z", "UCAYALI": "M118,165 119,164 119,161 118,159 118,158 119,155 120,154 121,153 119,152 116,152 115,154 114,155 113,157 112,156 110,158 109,160 108,163 107,163 104,164 103,165 101,165 101,164 97,159 96,154 96,153 97,153 99,151 99,150 101,148 104,149 105,148 103,146 105,144 108,143 109,141 112,141 114,142 117,141 118,140 120,137 119,135 118,133 120,130 122,129 125,131 126,132 128,132 130,133 132,136 134,137 135,138 133,139 136,142 136,145 137,147 140,149 141,151 142,153 143,153 145,156 147,158 147,160 145,162 143,164 143,165 151,165 155,166 157,166 158,168 159,169 159,171 161,172 160,174 161,175 174,175 177,174 178,173 181,172 183,169 186,167 188,165 189,165 189,167 187,169 188,170 188,171 187,172 187,174 185,175 183,177 183,180 178,185 176,187 176,189 175,191 172,192 166,192 163,191 162,192 161,192 160,193 161,194 159,198 158,197 154,199 153,199 151,198 150,199 148,198 146,196 144,197 141,197 139,198 138,198 139,196 138,194 137,193 136,190 134,188 133,188 132,192 132,194 131,195 130,194 129,192 128,192 123,193 120,191 125,186 127,186 127,185 126,183 124,182 125,180 125,179 123,177 122,174 121,169 119,167 119,166 118,165Z", "JUNIN": "M87,194 89,194 90,195 91,194 90,191 91,191 93,191 95,189 96,190 98,190 100,189 101,189 103,188 104,188 104,190 107,190 109,188 110,187 111,186 112,187 115,188 117,190 120,191 123,193 128,192 129,192 130,194 131,195 132,194 132,192 133,188 134,188 136,190 137,193 138,194 139,196 138,198 139,198 138,201 136,202 136,204 137,206 139,207 140,211 138,213 137,214 136,216 133,213 131,213 130,214 128,214 126,215 124,213 123,212 121,210 119,209 117,210 115,210 113,210 111,210 111,211 111,213 110,216 109,216 108,217 107,218 104,220 102,220 103,217 103,215 101,213 101,211 100,210 97,209 95,209 92,204 92,203 90,202 89,201 88,199 87,197 87,195 87,194Z", "ICA": "M100,227 100,231 99,233 100,234 104,233 104,235 103,236 104,237 103,241 105,242 107,244 108,244 111,245 111,247 111,248 110,250 111,251 111,252 111,254 112,254 114,253 115,254 115,256 117,256 116,257 118,258 118,261 116,262 113,264 112,266 110,267 109,267 109,266 108,265 108,264 106,263 105,261 103,258 99,256 97,254 95,251 92,248 93,248 92,246 91,246 90,242 89,242 89,241 90,240 91,240 92,236 92,233 91,232 93,230 95,228 96,226 99,227 100,227Z", "HUANCAVELICA": "M100,227 101,227 102,226 101,225 103,223 102,220 104,220 107,218 108,217 109,216 110,216 111,213 111,211 111,210 113,210 115,210 117,210 119,209 121,210 123,212 123,214 120,214 120,216 122,217 124,220 124,221 124,223 124,223 124,227 123,227 123,229 122,229 120,230 117,232 117,232 115,232 114,234 115,235 116,237 116,241 116,242 116,244 111,245 108,244 107,244 105,242 103,241 104,237 103,236 104,235 104,233 100,234 99,233 100,231 100,227Z", "MADRE DE DIOS": "M217,226 204,232 192,229 190,229 189,229 187,228 185,228 184,227 182,228 180,230 178,230 177,226 176,225 173,224 171,221 170,221 168,222 166,221 164,221 163,218 162,217 164,215 164,214 162,213 162,211 159,210 158,209 156,206 158,202 159,198 161,194 160,193 161,192 162,192 163,191 166,192 172,192 175,191 176,189 176,187 178,185 183,180 183,177 185,175 187,174 187,192 188,191 190,192 191,193 194,193 198,191 200,191 202,192 205,191 213,204 220,217 220,218 219,220 219,221 218,222 217,224 217,226Z", "CUSCO": "M190,229 190,231 191,231 190,233 188,236 185,238 185,240 183,240 183,242 183,244 184,245 183,246 182,248 181,250 181,253 179,255 179,256 181,256 181,259 181,264 181,266 180,268 179,268 177,268 177,265 178,262 176,261 175,262 174,262 173,260 172,262 170,263 169,262 167,262 167,260 165,256 164,254 163,255 163,257 162,258 161,257 159,257 157,257 155,256 155,255 155,253 156,252 158,250 162,247 162,244 162,241 161,240 160,238 158,238 156,237 153,236 151,235 148,233 146,234 143,233 140,231 138,227 137,225 135,222 133,220 130,214 131,213 133,213 136,216 137,214 138,213 140,211 139,207 137,206 136,204 136,202 138,201 139,198 141,197 144,197 146,196 148,198 150,199 151,198 153,199 154,199 158,197 159,198 158,202 156,206 158,209 159,210 162,211 162,213 164,214 164,215 162,217 163,218 164,221 166,221 168,222 170,221 171,221 173,224 176,225 177,226 178,230 180,230 182,228 184,227 185,228 187,228 189,229 190,229Z", "APURIMAC": "M143,233 146,234 148,233 151,235 153,236 156,237 158,238 160,238 161,240 162,241 162,244 162,247 158,250 156,252 155,253 155,255 153,255 150,254 149,256 146,254 142,256 140,255 138,258 137,256 137,255 138,253 137,251 138,248 137,247 136,245 135,242 134,240 135,239 133,236 132,233 132,230 133,229 134,231 138,233 142,234 143,233Z", "AYACUCHO": "M123,212 124,213 126,215 128,214 130,214 133,220 135,222 137,225 138,227 140,231 143,233 142,234 138,233 134,231 133,229 132,230 132,233 133,236 135,239 134,240 135,242 136,245 137,247 138,248 137,251 138,253 137,255 137,256 138,258 140,255 142,256 146,254 149,256 148,257 147,257 146,258 147,260 146,262 144,265 142,265 141,267 138,267 135,268 133,266 131,266 131,268 129,270 128,271 129,268 128,267 126,269 124,268 124,266 122,266 123,264 120,263 119,263 116,262 118,261 118,258 116,257 117,256 115,256 115,254 114,253 112,254 111,254 111,252 111,251 110,250 111,248 111,247 111,245 116,244 116,242 116,241 116,237 115,235 114,234 115,232 117,232 117,232 120,230 122,229 123,229 123,227 124,227 124,223 124,223 124,221 124,220 122,217 120,216 120,214 123,214 123,212Z", "AREQUIPA": "M180,268 180,268 180,269 181,271 182,272 182,274 184,277 183,279 183,282 181,283 181,286 179,285 177,285 175,289 174,290 173,291 173,293 175,295 175,296 172,299 171,299 166,297 164,295 162,295 156,289 150,288 148,286 142,284 141,283 138,282 134,281 131,280 128,277 124,274 123,274 121,273 116,270 114,269 110,267 112,266 113,264 116,262 119,263 120,263 123,264 122,266 124,266 124,268 126,269 128,267 129,268 128,271 129,270 131,268 131,266 133,266 135,268 138,267 141,267 142,265 144,265 146,262 147,260 146,258 147,257 148,257 149,256 150,254 153,255 155,255 155,256 157,257 159,257 161,257 162,258 163,257 163,255 164,254 165,256 167,260 167,262 169,262 170,263 172,262 173,260 174,262 175,262 176,261 178,262 177,265 177,268 179,268 180,268Z", "MOQUEGUA": "M184,277 185,278 188,277 190,278 192,282 191,284 196,288 197,288 197,290 195,293 193,294 193,293 194,291 192,291 191,291 190,292 190,295 188,298 186,298 185,300 185,301 183,304 182,306 179,307 178,308 177,308 175,306 174,302 172,299 175,296 175,295 173,293 173,291 174,290 175,289 177,285 179,285 181,286 181,283 183,282 183,279 184,277Z", "TACNA": "M195,293 197,297 199,298 201,299 202,299 204,299 206,301 206,304 204,305 201,305 200,306 201,310 201,312 200,315 198,316 196,317 191,317 186,314 183,312 181,310 178,308 179,307 182,306 183,304 185,301 185,300 186,298 188,298 190,295 190,292 191,291 192,291 194,291 193,293 193,294 195,293Z", "LORETO": "M66,97 67,95 66,91 65,89 64,87 65,85 67,83 68,80 68,77 69,73 68,71 67,70 67,66 65,64 65,63 65,59 64,56 84,49 95,41 103,31 106,21 107,21 108,21 108,19 108,17 108,15 107,13 106,12 104,9 102,9 102,7 103,7 106,7 108,6 109,5 111,6 113,8 114,9 116,8 116,9 118,11 119,11 122,14 123,16 123,17 125,19 124,21 125,22 128,23 129,22 130,23 131,25 133,26 134,26 135,26 138,31 138,32 137,34 139,35 141,36 142,35 144,36 145,40 143,42 144,44 146,45 148,46 150,45 151,46 153,45 157,47 159,46 161,47 161,46 163,45 164,45 165,44 167,42 168,41 168,42 169,42 171,43 172,44 173,44 174,46 175,45 177,45 178,44 180,44 181,43 182,43 183,43 183,44 185,44 187,47 188,46 190,47 190,48 191,47 192,48 193,48 194,49 195,51 196,50 196,52 196,53 185,70 189,71 191,69 194,71 194,73 196,75 198,77 198,79 196,77 194,78 193,78 192,76 191,75 188,76 186,75 185,75 183,76 181,79 179,79 177,80 176,79 175,80 172,80 171,82 168,81 165,82 164,83 160,86 157,87 156,88 153,90 153,91 151,91 148,93 148,95 147,98 147,99 147,102 144,105 142,109 142,110 145,114 144,115 142,117 140,117 136,119 135,121 133,123 134,124 132,125 131,127 133,129 130,130 130,132 130,133 128,132 126,132 125,131 122,129 120,130 118,133 119,135 120,137 118,140 117,141 114,142 112,141 109,141 108,143 105,144 103,146 105,148 104,149 101,148 99,150 99,151 97,153 96,153 96,152 96,148 95,146 97,145 96,143 98,142 97,140 96,140 94,137 94,136 94,134 92,132 92,131 92,129 93,128 94,126 95,125 94,123 95,122 94,121 95,121 98,121 100,122 102,121 103,120 103,117 103,115 103,113 104,112 102,108 100,109 97,109 96,109 94,109 92,109 90,109 89,106 86,107 83,107 82,107 81,103 76,101 74,100 72,100 70,99 69,97 68,98 66,97Z"};
+$('ws').textContent=se;
+const clean=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+const names=s=>title(s.replace(/\*+/g,'')).replace('Ancash','Áncash').replace('San Martin','San Martín').replace('Huanuco','Huánuco').replace('Junin','Junín').replace('Apurimac','Apurímac');
+const count=a=>a.reduce((p,c)=>p+c,0);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function csv(name,lines){
+ const body=lines.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+body],{type:'text/csv;charset=utf-8'}));a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+function switchTab(useDay){
+ $('daily').hidden=!useDay;$('week').hidden=useDay;
+ $('dtab').setAttribute('aria-pressed',useDay);$('wtab').setAttribute('aria-pressed',!useDay);
+ $('stamp').textContent=useDay?'Corte diario · '+cut:'Semana epidemiológica '+se+' · '+y;
+ if(useDay)dRender();else render()
+}
+let cut='',sel,all=[],currentSeries=[],districtRows=[];
+const shades=['#dfe5e9','#c3eee4','#79cec2','#2faba1','#08776e','#123d51'];
+function dInit(){
+ const {areas,cut:stamp,n,demo}=dailyData;
+ cut=stamp.slice(0,10).split('-').reverse().join('/')+' · '+stamp.slice(11)+' h';
+ $('dc').textContent='Acumulado de '+stamp.slice(0,4)+' · '+cut+' (Perú)';
+ $('dsource').href=dailyData.url;
+ const country={name:'PERÚ',c:0,p:0,f:0,u:0};
+ for(const k of ['c','p','f','u'])country[k]=count(areas.map(a=>a[k]));
+ for(const k of ['cases','hospital','deaths'])country[k]=Array.from({length:n},(_,i)=>count(areas.map(a=>a[k][i])));
+ all=[country,...areas.slice().sort((a,b)=>a.name.localeCompare(b.name))];
+ all.forEach((a,i)=>$('region').add(new Option(i?names(a.name):'Perú · Nacional',i)));
+ $('legend').innerHTML=['Sin registro','1 – 99','100 – 999','1 000 – 4 999','5 000 – 14 999','15 000 o más'].map((v,i)=>'<span><i style="background:'+shades[i]+'"></i>'+v+'</span>').join('');
+ for(const [label,id] of [['Curso de vida','age'],['Sexo','sex']]){
+  const series=demo.filter(r=>r[0]===label),m=Math.max(...series.map(r=>r[2]));
+  $(id).innerHTML=series.map(r=>'<div class="annual"><span>'+esc(r[1])+'</span>'+bar(r[2],m)+'<b>'+fmt(r[2])+'</b></div>').join('')
+ }
+ $('region').onchange=()=>{$('search').value='';dRender()};
+ $('series').onchange=dRender;$('search').oninput=showDistricts;
+ $('dsave').onclick=()=>csv('dengue_series_'+stamp.slice(0,10),[['Corte (Perú)','Ámbito','SE','Casos','Hospitalizados','Defunciones incluidas en investigación','Fuente'],...all.flatMap(a=>a.cases.map((v,i)=>[stamp,a.name,i+1,v,a.hospital[i],a.deaths[i],dailyData.url]))]);
+ $('exportd').onclick=()=>csv('dengue_distritos_'+stamp.slice(0,10),[['Corte (Perú)','Departamento','Provincia','Distrito','Sin signos de alarma','Con signos de alarma','Grave','Casos','Incidencia x 100 mil','Defunciones incluidas en investigación','Letalidad (%)','Fuente'],...districtRows.map(r=>[stamp,...r,dailyData.url])]);
+}
+function showDistricts(){
+ const term=clean($('search').value.trim());
+ districtRows=dailyData.districts.filter(r=>(sel===all[0]||r[0]===sel.name)&&clean(r.slice(0,3).join(' ')).includes(term)).sort((a,b)=>b[6]-a[6]);
+ $('result').textContent=fmt(districtRows.length)+' distritos · '+fmt(count(districtRows.map(r=>r[6])))+' casos';
+ const rate=x=>x==null?'—':x.toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+ $('drows').innerHTML=districtRows.map(r=>'<tr>'+[names(r[0]),names(r[1]),names(r[2])+(r[2].includes('****')?' †':''),fmt(r[6]),rate(r[7]),fmt(r[5]),fmt(r[8]),r[9]==null?'—':rate(r[9])+' %'].map(t=>'<td>'+esc(t)+'</td>').join('')+'</tr>').join('')
+}
+function drawMap(){
+ const info=a=>names(a.name)+' · '+fmt(count(a.cases))+' casos';
+ $('mapinfo').textContent=info(sel);
+ let svg='<svg viewBox="0 0 240 327" role="group" aria-label="Casos por departamento">';
+ for(const [name,path] of Object.entries(geo)){
+  let i=all.findIndex(a=>a.name===name),a=all[i],v=a?count(a.cases):0;
+  const shade=v>=15000?5:v>=5000?4:v>=1000?3:v>=100?2:v?1:0;
+  const label=a?info(a):names(name)+' · Sin registro';
+  svg+='<path d="'+path+'" fill="'+shades[shade]+'" stroke="white" stroke-width=".65" class="'+(a===sel?'selected':'')+'" '+(a?'data-name="'+i+'" tabindex="0" role="button"':'')+' aria-label="'+label+'"><title>'+label+'</title></path>';
+ }
+ $('map').innerHTML=svg+'</svg>';
+ $('map').querySelectorAll('path').forEach(el=>{
+  el.onmouseenter=el.onfocus=()=>$('mapinfo').textContent=el.getAttribute('aria-label');
+  el.onmouseleave=el.onblur=()=>$('mapinfo').textContent=info(sel);
+  if(el.dataset.name){el.onclick=()=>{$('region').value=sel===all[+el.dataset.name]?0:el.dataset.name;$('region').onchange()};el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();el.onclick()}}}
+ })
+}
+function dRender(){
+ sel=all[+$('region').value];const a=sel,N=a.c+a.p;
+ const cases=dailyData.districts.filter(r=>a===all[0]||r[0]===a.name);
+ const severe=[3,4,5].map(i=>count(cases.map(r=>r[i])));
+ $('dmetrics').innerHTML=[['Casos acumulados',N,fmt(a.p)+' probables'],['Confirmados',a.c,N?pct(100*a.c/N)+' de los casos':'—'],['Hospitalizados',count(a.hospital),'Acumulado del año'],['Defunciones*',a.f+a.u,fmt(a.f)+' por dengue · '+fmt(a.u)+' en investigación']].map(([t,v,d])=>'<div><span>'+t+'</span><strong>'+fmt(v)+'</strong><small>'+d+'</small></div>').join('');
+ currentSeries=a[$('series').value];
+ $('dperiod').textContent=names(a.name)+' · SE 1–'+currentSeries.length+' · '+dailyData.cut.slice(0,4);
+ $('dnote').textContent='Las semanas recientes pueden tener notificaciones pendientes.';
+ $('severity').innerHTML='<b>Formas clínicas</b><div class="mix">'+severe.map((v,i)=>'<div style="width:'+100*v/Math.max(1,N)+'%;background:'+['#198b81','#e7b359','#b94528'][i]+'"></div>').join('')+'</div><div class="flex">'+['Sin signos de alarma','Con signos de alarma','Graves'].map((t,i)=>'<span>'+t+' <b>'+fmt(severe[i])+'</b></span>').join('')+'</div>';
+ drawDaily();drawMap();showDistricts();
+}
+function drawDaily(){
+ const el=$('dcurve'), w=currentSeries,first=1,max=Math.max(...w),W=Math.max(245,el.clientWidth),H=230;
+ const unit=10**Math.floor(Math.log10(Math.max(1,max/4))),step=Math.max(1,Math.ceil(max/4/unit)*unit),top=4*step;
+ const x=j=>52+(W-72)*(w.length===1?.5:j/(w.length-1)),Y=v=>196-v/top*166;
+ let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Serie por semana epidemiológica"><defs><linearGradient id="dshade" x2="0" y2="1"><stop stop-color="#10a392" stop-opacity=".24"/><stop offset="1" stop-color="#10a392" stop-opacity=".02"/></linearGradient></defs><g fill="#526c7e" font-size="11">';
+ for(let k=0;k<=4;k++){let h=Y(step*k);s+='<path stroke="#dee7ec" d="M52 '+h+'H'+(W-16)+'"/><text x="45" y="'+(h+4)+'" text-anchor="end">'+fmt(step*k)+'</text>'}
+ let path=w.map((v,j)=>(j?'L':'M')+x(j)+' '+Y(v)).join(' ');
+ s+='<path fill="url(#dshade)" d="'+path+' L'+x(w.length-1)+' 196 L'+x(0)+' 196 Z"/><path fill="none" stroke="#007d73" stroke-width="3" stroke-linejoin="round" d="'+path+'"/>';
+ let every=Math.ceil(w.length*26/(W-72));
+ w.forEach((v,j)=>{
+ let cx=x(j),cy=Y(v),peak=j===w.indexOf(max)&&max>0;
+ if((w.length-1-j)%every===0)s+='<text text-anchor="middle" x="'+cx+'" y="218">'+(first+j)+'</text>';
+ if(peak)s+='<text text-anchor="middle" font-size="13" font-weight="700" fill="#a64120" x="'+Math.min(cx,W-28)+'" y="'+(cy-12)+'">'+fmt(v)+'</text>';
+ s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(peak?4:2.3)+'" fill="'+(peak?'#cf5230':'#007d73')+'" stroke="white" stroke-width="1.5"/>';
+ });
+ el.innerHTML=s+'</g></svg><div hidden id="dtip"></div>';
+ el.onpointermove=e=>{let j=Math.max(0,Math.min(w.length-1,Math.round((e.clientX-el.getBoundingClientRect().left-52)/(W-72)*(w.length-1))));
+ const t=$('dtip'); t.hidden=false;t.textContent='SE '+(first+j)+' · '+fmt(w[j])+ ' '+$('series').selectedOptions[0].text.toLowerCase(); t.style.left=Math.min(W-76,Math.max(76,x(j)))+'px';t.style.top=(Y(w[j])-8)+'px'};
+ el.onpointerleave=()=>$('dtip').hidden=true;
+}
+
+$('wtab').onclick=()=>switchTab(false);
+$('dtab').onclick=()=>switchTab(true);
+if(dailyData){dInit();switchTab(true)}else{$('dtab').hidden=true;switchTab(false)}
 </script></html>'''
 
+
+# Tablas públicas de la sala diaria Shiny del CDC. Cada edición se conserva
+# por separado del PDF semanal, incluso cuando el CDC suspende la sala diaria.
+DAILY_HOST = 'app7.dge.gob.pe'
+DAILY_PATH = '/maps2/shiny_sala_diaria_web/'
+DAILY_URL = 'https://' + DAILY_HOST + DAILY_PATH + '?enf=dengue'
+
+def daily_fetch():
+    from websockets.sync.client import connect
+    inputs = {
+        'tab-sel_dep':'TODOS', 'tab-sel_prov':'TODAS', 'tab-sel_dist':'TODOS',
+        'tab-sel_ambito':'DEP','tab-sel_enf':'DENGUE','tab-tend_modo':'SEMANAL',
+        'tab-edad_tipo':'CASOS','tab-tabs_main':'Indicadores',
+        'tab-pills_indicadores':'pill_dep','tab-pills_tendencias':'Tendencia general',
+        'tab-pills_matrices':'casos_sem','.clientdata_url_search':'?enf=dengue',
+        '.clientdata_url_pathname':DAILY_PATH,'.clientdata_url_protocol':'https:',
+        '.clientdata_url_hostname':DAILY_HOST,'.clientdata_url_port':'',
+        '.clientdata_url_hash_initial':'','.clientdata_pixelratio':1,
+        '.clientdata_singletons':'','.clientdata_allowDataUriScheme':True
+    }
+    outputs = ['tab-foot_tbl_dep','tab-tbl_edad_sexo','tab-tbl_hosp_sem',
+               'tab-tbl_def_sem','tab-tbl_dis','tab-tit_casos_sem','tab-tit_hosp_sem',
+               'tab-tit_def_sem','tab-kpi_row','tab-tbl_dep','tab-tbl_casos_sem',
+               'tab-tit_tbl_dep','tab-ctx_enf']
+    for key in outputs:
+        inputs['.clientdata_output_'+key+'_hidden']=False
+    end=time.monotonic()+75
+    values={}
+    with connect('wss://'+DAILY_HOST+DAILY_PATH+'__sockjs__/websocket',
+                 origin='https://'+DAILY_HOST,open_timeout=18,close_timeout=4,max_size=12000000) as ws:
+        ws.send('0|o|')
+        ws.send('0|m|'+json.dumps(dict(method='init',data=inputs)))
+        while time.monotonic()<end:
+            frame=ws.recv(timeout=max(1,end-time.monotonic()))
+            if not isinstance(frame,str) or not frame.startswith('0|m|{'):continue
+            item=json.loads(frame[4:])
+            values.update(item.get('values',{}))
+            if all(k in values for k in outputs):
+                return daily_parse(values)
+    raise ValueError('Respuesta diaria incompleta')
+
+def daily_parse(values):
+    import math,unicodedata
+    def require(test,label):
+        if not test:raise ValueError('Sala diaria: '+label)
+    def key(s):
+        return unicodedata.normalize('NFKD',s).encode('ascii','ignore').decode().upper().strip('* ')
+    require(key(values['tab-ctx_enf'])=='DENGUE','enfermedad')
+    mo='enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split()
+    foot=values['tab-foot_tbl_dep'].lower().replace('setiembre','septiembre')
+    m=re.search(r'hasta el\s+(\d+) de (\w+) del? (\d{4})\s+hora de corte:\s*(\d+:\d+)',foot)
+    require(m,'fecha')
+    day,month,yr,hour=m.groups()
+    stamp=datetime.strptime(f'{yr}-{mo.index(month)+1}-{day} {hour}','%Y-%m-%d %H:%M')
+    require(yr in values['tab-tit_casos_sem'] and stamp.date()<=now().date(),'periodo')
+    def table(k):
+        obj=values['tab-tbl_'+k]['x']['tag']['attribs']['data']
+        require(len(set(map(len,obj.values())))==1,k)
+        return [dict(zip(obj,row)) for row in zip(*obj.values())]
+    def num(n):
+        require(type(n)==int and n>=0,'conteo')
+        return n
+    def rate(n):
+        require(n is None or (isinstance(n,(int,float)) and math.isfinite(n) and n>=0),'tasa')
+        return n
+    areas={}
+    for r in table('dep'):
+        name=key(r['Unidad'])
+        if name.startswith('DIRIS LIMA ') or name=='LIMA REGION':name='LIMA'
+        a=areas.setdefault(name,dict(name=name,c=0,p=0,f=0,u=0,review=False))
+        a['review'] |= '****' in r['Unidad']
+        for field,col in [('c','Confirmados'),('p','Probables'),('f','Relacionados a dengue'),('u','En investigación')]:
+            a[field]+=num(r[col])
+        require(r['Total de casos']==r['Confirmados']+r['Probables'] and
+                r['Total de fallecidos']==r['En investigación']+r['Relacionados a dengue'],'indicadores')
+    cases=table('casos_sem')
+    n=max(int(k) for k in cases[0] if k.isdigit())
+    require(1<=n<=53 and len(areas)>0,'semanas')
+    for a in areas.values():
+        for metric in ['cases','hospital','deaths']:a[metric]=[0]*n
+    for metric,rows in [('cases',cases),('hospital',table('hosp_sem')),('deaths',table('def_sem'))]:
+        seen=set()
+        for row in rows:
+            name=key(row['Departamento'])
+            require(name in areas and name not in seen,metric+' '+name)
+            seen.add(name)
+            seq=[num(row.get(str(j),0)) for j in range(1,n+1)]
+            require(sum(seq)==row['Total'],metric)
+            areas[name][metric]=seq
+    result=list(areas.values())
+    total=sum(a['c']+a['p'] for a in result)
+    require(total>0,'sin casos')
+    for a in result:
+        require(sum(a['cases'])==a['c']+a['p'] and sum(a['deaths'])==a['f']+a['u'],a['name'])
+    districts=[]
+    for row in table('dis'):
+        ids=[key(row['Departamento']),row['Provincia'],row['Distrito']]
+        require(ids[0] in areas and all(isinstance(x,str) and re.fullmatch(r"[\w .,'()/*º°-]+",x) for x in ids),'distrito')
+        counts=[num(row[k]) for k in ['Sin signos de alarma','Con signos de alarma','Grave','Casos**']]
+        require(sum(counts[:3])==counts[3],'formas clínicas')
+        districts.append([*ids,*counts,rate(row['Incidencia** x100mil']),num(row['Fallecidos***']),rate(row['Letalidad*** (%)'])])
+    require(sum(r[6] for r in districts)==total,'total distrital')
+    require(sum(r[8] for r in districts)==sum(a['f']+a['u'] for a in result),'defunciones distritales')
+    for a in result:
+        require(sum(r[6] for r in districts if r[0]==a['name'])==sum(a['cases']),'distritos de '+a['name'])
+    demo=[[r['Dimensión'],r['Categoría'],num(r['Total'])] for r in table('edad_sexo')]
+    for name in ('Curso de vida','Sexo'):
+        require(sum(r[2] for r in demo if r[0]==name)==total,name)
+    return dict(cut=stamp.isoformat(timespec='minutes'),url=DAILY_URL,areas=result,
+                districts=districts,demo=demo,n=n)
 
 OUTPUT=Path('index.html')
 LIMA=timezone(timedelta(hours=-5))
@@ -352,7 +599,8 @@ def render(d):
     first=se-len(rows[-1])+9
     head=['Departamento',*range(y-5,y+1),'SE1-'+str(first-1) if first>1 else 'Previas (ninguna)',*[f'SE{i}' for i in range(first,se+1)]]
     payload=json.dumps(dict(rows=rows,head=head,se=se,y=y,url=link(y,se),etag=d.get('etag'))).replace('<',r'\u003c')
-    return HTML.replace('__DATA__',payload).encode()
+    daily=json.dumps(d.get('daily'),ensure_ascii=False,allow_nan=False,separators=(',',':')).replace('<',r'\u003c')
+    return HTML.replace('__DATA__',payload).replace('__DAILY__',daily).encode()
 
 
 def current():
@@ -361,7 +609,10 @@ def current():
     text=OUTPUT.read_text(encoding='utf8')
     obj,_=json.JSONDecoder().raw_decode(text.split('const {rows,head,se,y,url}=',1)[1])
     validate(obj['rows'])
-    return {k:obj.get(k) for k in ('y','se','rows','etag')}
+    previous={k:obj.get(k) for k in ('y','se','rows','etag')}
+    if 'const dailyData=' in text:
+        previous['daily'],_=json.JSONDecoder().raw_decode(text.split('const dailyData=',1)[1])
+    return previous
 
 def publish(d):
     validate(d['rows'])
@@ -370,13 +621,25 @@ def publish(d):
     tmp.write_bytes(content)
     tmp.replace(OUTPUT)
 
-if __name__=='__main__':
+def update():
     old=current()
-    d,msg=refresh(old)
-    print(msg, d['y'], d['se'])
-    if msg.startswith('Sin actualización'):
-        print('::warning::Se conserva el HTML anterior. Verifica la disponibilidad o el formato del informe.')
-        if not OUTPUT.exists(): publish(old)
-    else:
-        if msg.startswith('Consulta parcial'):print('::warning::'+msg)
-        publish(d)
+    daily=old.get('daily')
+    try:
+        report=daily_fetch()
+        if daily and report['cut']<daily['cut']:
+            raise ValueError('Fecha anterior al último corte diario')
+        daily=report
+        print('Sala diaria',daily['cut'],sum(a['p']+a['c'] for a in daily['areas']),flush=True)
+    except Exception as exc:
+        print('::warning::Se conserva el último corte diario. '+str(exc)[:170],flush=True)
+    try:
+        d,msg=refresh(old)
+        print(msg,d['y'],d['se'])
+        if not msg.startswith('Consulta completada'):print('::warning::'+msg)
+    except Exception as exc:
+        d=old
+        print('::warning::Se conserva el último informe semanal. '+str(exc)[:170])
+    publish(dict(d,daily=daily))
+
+if __name__=='__main__':
+    update()
